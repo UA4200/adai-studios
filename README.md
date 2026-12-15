@@ -1,8 +1,8 @@
-# Multi-Agent Operating System
+# ADAI Studios — Multi-Agent Operating System
 
-A public showcase by **Nathan Ugo Asiegbu**, healthtech implementation leader and AI builder.
+**ADAI Studios** is the studio. This one repository showcases the multi-agent operating system inside it.
 
-This repository documents the operating pattern behind a $0-first multi-agent system for research, content, outreach, and client delivery. It is a sanitized showcase: architecture, templates, review gates, and a small deterministic demo. Private systems, credentials, client data, and production code are not included.
+Built by **Nathan Ugo Asiegbu**, healthtech implementation leader and AI builder, ADAI Studios uses a $0-first multi-agent system for research, content, outreach, and client delivery. This is a sanitized showcase of that system: architecture, templates, review gates, and a small deterministic demo. Private systems, credentials, client data, and production code are not included.
 
 ## Why this exists
 
