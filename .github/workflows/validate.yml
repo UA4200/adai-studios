@@ -1,0 +1,52 @@
+name: validate
+# ADAI System Standard Dec 20 2026: basic checks + secrets scan. $0, no deploy.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets scan (grep, no secrets in repo)
+        run: |
+          set -eu
+          patterns='AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36,}|gho_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{20,}|sk-(ant|proj)-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
+          if grep -rInE --exclude-dir=.git --exclude=validate.yml "$patterns" . ; then
+            echo "::error::Possible secret found above. Remove it and rotate the credential."
+            exit 1
+          fi
+          echo "secrets scan clean"
+      - name: HTML basic validation (if any HTML present)
+        run: |
+          set -eu
+          fail=0
+          found=0
+          for f in $(find . -path ./.git -prune -o -name '*.html' -print); do
+            found=1
+            head -c 200 "$f" | grep -qi '<!doctype html' || { echo "::error file=$f::missing <!DOCTYPE html>"; fail=1; }
+            grep -qi '<title>' "$f" || { echo "::error file=$f::missing <title>"; fail=1; }
+            grep -qi '</html>' "$f" || { echo "::error file=$f::missing </html>"; fail=1; }
+          done
+          [ "$found" = 0 ] && echo "no HTML files; skipping"
+          exit $fail
+      - name: Python syntax check (if any Python present)
+        run: |
+          set -eu
+          if find . -path ./.git -prune -o -name '*.py' -print | grep -q .; then
+            python3 -m compileall -q $(find . -path ./.git -prune -o -name '*.py' -print)
+            echo "python compile ok"
+          else
+            echo "no Python files; skipping"
+          fi
+      - name: Markdown non-empty check
+        run: |
+          set -eu
+          fail=0
+          for f in $(find . -path ./.git -prune -o -name '*.md' -print); do
+            [ -s "$f" ] || { echo "::error file=$f::empty markdown file"; fail=1; }
+          done
+          exit $fail
