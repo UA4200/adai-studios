@@ -1,0 +1,53 @@
+# validate.yml: adai-studios had zero CI (verified 2026-12-20).
+# $0 GitHub-hosted runner only. Actions pinned to full SHAs, matching the
+# other UA4200 repos (actions/checkout v4).
+name: validate
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Required files present
+        run: |
+          set -euo pipefail
+          for f in README.md LICENSE .gitignore demo/router.py demo/test_router.py docs/architecture.md docs/review-gates.md docs/tier-routing.md; do
+            test -f "$f" && echo "OK: $f" || { echo "MISSING: $f"; exit 1; }
+          done
+
+      - name: No tracked .env or key files
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -E '(^|/)\.env$|\.pem$|\.key$|(^|/)id_rsa'; then
+            echo "FAIL: tracked secret-shaped file"
+            exit 1
+          fi
+          echo "PASS: no tracked secret-shaped files"
+
+      - name: Python syntax check
+        run: |
+          set -euo pipefail
+          python3 --version
+          find demo -name '*.py' -print0 | xargs -0 python3 -m py_compile
+          echo "PASS: python syntax"
+
+      - name: Demo router tests
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pytest
+          cd demo && python3 -m pytest -q -p no:cacheprovider test_router.py
