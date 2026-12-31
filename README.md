@@ -1,8 +1,31 @@
-# ADAI Studios — Multi-Agent Operating System
+# ADAI Studios: Multi-Agent Operating System with Human Review Gates
 
-**ADAI Studios** is the studio. This one repository showcases the multi-agent operating system inside it.
+ADAI Studios is a multi-agent operating system for running AI agents on research, content, outreach, and client delivery. It includes task packet templates, human-in-the-loop review gates, and a free-first LLM routing policy with a small Python demo.
 
-Built by **Nathan Ugo Asiegbu**, healthtech implementation leader and AI builder, ADAI Studios uses a $0-first multi-agent system for research, content, outreach, and client delivery. This is a sanitized showcase of that system: architecture, templates, review gates, and a small deterministic demo. Private systems, credentials, client data, and production code are not included.
+This is a sanitized showcase: architecture, templates, and a deterministic demo. Private systems, credentials, client data, and production code are not included.
+
+## Quickstart
+
+You need Python 3. The demo needs no API keys, makes no network calls, and calls no model.
+
+```bash
+git clone https://github.com/UA4200/adai-studios.git
+cd adai-studios
+python3 demo/router.py
+```
+
+The demo prints the recommended tier for four sample tasks:
+
+| Sample task | Difficulty (1-5) | Risk (1-5) | Recommended tier |
+| --- | --- | --- | --- |
+| Simple, low risk | 1 | 1 | `tier-0-deterministic` |
+| Needs fresh evidence | 3 | 2 | `tier-1-free-model` |
+| Hard sub-task | 5 | 3 | `tier-2-paid-subtask` |
+| Public or financial | 2 | 5 | `tier-3-human-gate` |
+
+To run the tests: `python3 -m pip install pytest`, then `python3 -m pytest demo`.
+
+To use the workflow yourself, copy the [task packet template](docs/task-packet-template.md) and compare it with the [filled-in sample](examples/sample-task-packet.md).
 
 ## Why this exists
 
@@ -52,9 +75,9 @@ flowchart TD
 6. **Approve:** human approves public, financial, or irreversible steps.
 7. **Log:** record outcome, links, and next action.
 
-## $0-first tier routing
+## Free-first LLM tier routing
 
-Free routes are tried first when quality is equal. Paid routes are reserved for the exact sub-task that needs them, then combined back into the free workflow. The demo in `demo/router.py` shows the deterministic decision logic.
+Free routes are tried first when quality is equal. Paid routes are reserved for the exact sub-task that needs them, then combined back into the free workflow. See the [routing rules](docs/tier-routing.md) and the decision logic in [`demo/router.py`](demo/router.py).
 
 ## Daily rhythm
 
@@ -62,7 +85,9 @@ Free routes are tried first when quality is equal. Paid routes are reserved for 
 - Midday: build and review packets.
 - Evening: receipts, decisions, tomorrow's first move.
 
-## Proof and writing
+## About the author
+
+Built and maintained by **Nathan Ugo Asiegbu**, healthtech implementation leader and AI builder.
 
 - GitHub: https://github.com/UA4200
 - Zero Receipts: https://zeroreceipts.substack.com
@@ -70,13 +95,13 @@ Free routes are tried first when quality is equal. Paid routes are reserved for 
 
 ## Repository map
 
-- `docs/architecture.md` — system design and boundaries
-- `docs/task-packet-template.md` — reusable delegation packet
-- `docs/review-gates.md` — quality, privacy, and approval checks
-- `docs/tier-routing.md` — free-first routing doctrine
-- `examples/` — sanitized sample packet and daily brief
-- `demo/` — deterministic router demo with tests
+- [`docs/architecture.md`](docs/architecture.md): system design and boundaries
+- [`docs/task-packet-template.md`](docs/task-packet-template.md): reusable delegation packet
+- [`docs/review-gates.md`](docs/review-gates.md): quality, privacy, and approval checks
+- [`docs/tier-routing.md`](docs/tier-routing.md): free-first routing doctrine
+- [`examples/`](examples/): sanitized sample packet and daily brief
+- [`demo/`](demo/): deterministic router demo with tests
 
-## License
+## License and contributing
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE). To suggest a change, read [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, read [SECURITY.md](SECURITY.md).
